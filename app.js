@@ -15,9 +15,13 @@ const topped=()=>new Promise(f=>{const t=fill(1),e=$('fill');let w=null;const en
 // The opening film was computed in advance, image by image, and is played as a video, with the lights and the names of the summits in its images. The chart and the words stay live.
 // If it cannot load or play, the same film is drawn live, as it was before.
 const kept=new Map(); // files downloaded ahead, still packed
-const vid=$('vid'),SHAPE=()=>innerWidth<innerHeight?'tall':'wide',RATIO={wide:16/9,tall:.5},FILM={wide:13071040,tall:5935930};
+const vid=$('vid'),SHAPE=()=>innerWidth<innerHeight?'tall':'wide',RATIO={wide:16/9,tall:.5},FILM={wide:18570115,wide60:20393512,tall:5935930};
+// On a wide screen the film exists at 60 and at 30 images a second. The first is for computers whose graphics chip decodes it by itself; one that drops images gets the second on its next visit.
+const pref=(v)=>{try{if(v)localStorage['summits-film']=v;return localStorage['summits-film']}catch(e){}},wish=(/[?&]film=(30|60)\b/.exec(location.search)||[])[1];
+async function reel(k){if(k!=='wide')return k;if(wish)return wish==='60'?'wide60':k;if(pref()==='30')return k;try{const i=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="avc1.64002a"',width:1920,height:1080,bitrate:4000000,framerate:60}});return i.supported&&i.smooth&&i.powerEfficient?'wide60':k}catch(e){return k}}
+let file='',hid=false;document.addEventListener('visibilitychange',()=>hid=true);vid.addEventListener('pause',()=>{const q=vid.getVideoPlaybackQuality?.();if(q&&file==='wide60'&&!hid&&q.totalVideoFrames>240&&q.droppedVideoFrames>q.totalVideoFrames*.08)pref('30')});
 let shape='',rec=false,roll=null;
-function record(count){const k=SHAPE();if(shape===k&&roll)return roll;shape=k;rec=false;return roll=(async()=>{try{const b=await bytes(k+'.mp4',{count,type:'video/mp4'});if(shape!==k)return;if(vid.src)URL.revokeObjectURL(vid.src);vid.src=URL.createObjectURL(b);await new Promise((ok,no)=>{vid.onloadeddata=ok;vid.onerror=()=>no(Error('film'));setTimeout(()=>no(Error('film too slow')),12000);vid.load()});
+function record(count){const k=SHAPE();if(shape===k&&roll)return roll;shape=k;rec=false;return roll=(async()=>{try{const f=await reel(k);if(count)need+=FILM[f]-FILM[k];const b=await bytes(f+'.mp4',{count,type:'video/mp4'});if(shape!==k)return;file=f;if(vid.src)URL.revokeObjectURL(vid.src);vid.src=URL.createObjectURL(b);await new Promise((ok,no)=>{vid.onloadeddata=ok;vid.onerror=()=>no(Error('film'));setTimeout(()=>no(Error('film too slow')),12000);vid.load()});
   rec=true}catch(e){console.warn(e);rec=false;if(shape===k)shape=''}})()}
 const FIRST=!reduced&&!location.hash.slice(1)&&!/[?&]live/.test(location.search)&&!(()=>{try{return sessionStorage.getItem('summits-view')}catch(e){return 0}})();if(FIRST){need=BASE+FILM[SHAPE()];record(true)}
 // The first choice, before the opening film: with or without sound. Browsers only allow sound after a click, so this click starts both, and the sound is there from the first image.
@@ -615,6 +619,7 @@ await Promise.race([more,rolled,new Promise(r=>setTimeout(r,45000))]);await topp
 let want;if(GATE){want=await chosen;const s=want&&await sound;if(s)await Promise.race([s.prepare(),new Promise(r=>setTimeout(r,4000))]);ungate()}
 begun=true;ld.style.opacity=0;ld.style.pointerEvents='none';setTimeout(()=>ld.remove(),1100);const s0=byHash();if(back&&back.free){sec=END;render();here_=asked();fly(back.G);if(back.tmode||back.dark)mode(back.tmode,back.dark);if(back.tmode){setClock(back.CL);settle()}Object.assign(C,G);trip=null;icon(false)}
 else if(back){sec=back.sec;setPlay(back.playing)}else if(s0){sec=END;render();here_=asked();goTo(s0)}else setPlay(GATE||playing);sound.then(s=>s&&s.begin(want));requestAnimationFrame(t=>{prev=t;requestAnimationFrame(loop)});
+if(/[?&]diag/.test(location.search))import('./diag.js').then(m=>m.diag({vid,gl,state:()=>({file:rec?file:'live',sec,free})}));
 
 };
 start().catch(e=>{console.error(e);if(gated)ungate();$('lt').style.cssText='position:static;width:auto;height:auto;clip-path:none';$('lt').textContent='The 3D view could not start on this device ('+e.message+').'});

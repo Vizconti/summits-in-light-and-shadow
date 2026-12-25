@@ -16,7 +16,7 @@ A static page: HTML, CSS and JavaScript, with [three.js](https://threejs.org) fo
 | `app.js` | relief, light, film, free flight, interface |
 | `relief.js` | unpacks the relief (wavelets, then gzip) in the background |
 | `sound.js` | wind and notes, computed in the browser |
-| `wide.mp4`, `tall.mp4` | the opening film, computed in advance, with the lights and the names of the summits, without sound: one file for wide screens, one for phones. Where it cannot play, `app.js` draws the same film live |
+| `wide60.mp4`, `wide.mp4`, `tall.mp4` | the opening film, computed in advance, with the lights and the names of the summits, without sound: 60 and 30 images a second for wide screens, and one file for phones. Where it cannot play, `app.js` draws the same film live |
 | `peaks.json`, `years.json`, `alt.json`, `cold.json`, `beyond.json` | what is shown for each summit |
 | `relief.json`, `*.webp` and the folders of the same kind | relief, colours and snow, for the whole range and for each massif. The `s` folders are lighter versions for phones |
 | `fonts`, `favicon`, `licenses`, `share.jpg` | fonts, icons, third-party licences, link preview |
@@ -27,7 +27,7 @@ To run it on your computer, serve the folder and open http://localhost:8000:
 python3 -m http.server
 ```
 
-Useful addresses: `#jannu-east` opens on that summit, `?full` forces the full relief on a phone. `?live` draws the opening film live instead of playing the recording.
+Useful addresses: `#jannu-east` opens on that summit, `?full` forces the full relief on a phone. `?live` draws the opening film live instead of playing the recording. `?film=30` and `?film=60` choose the recording, and `?diag` shows how smoothly it plays.
 
 ## Data
 
